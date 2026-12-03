@@ -1,4 +1,10 @@
 // 화면: 목록 → 연습(힌트·말하기·채점). 채점은 score.js 의 gradeScript 를 쓴다.
+// 오류가 나면 폰 화면 맨 위에 빨간 줄로 보여 준다 (원인 찾기용)
+window.addEventListener('error', e => {
+  let bar = document.getElementById('errBar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'errBar'; bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9;padding:8px 12px;background:#c92a2a;color:#fff;font-size:13px;word-break:break-all'; document.body.appendChild(bar); }
+  bar.textContent = '오류: ' + e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')';
+});
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const BEST_KEY = 'opicBest.v1';
