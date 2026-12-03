@@ -47,15 +47,52 @@ function openItem(it) {
 function setMode(m) {
   mode = m;
   [...$('modes').children].forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  const t = cur.text;
   let html;
-  if (m === 'full') html = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  else if (m === 'first') html = esc(t.replace(/\*\*/g, '')).replace(/[A-Za-z']+/g, w => w[0] + '<span class="hid">' + '_'.repeat(Math.min(w.length - 1, 4)) + '</span>');
+  if (m === 'full' || m === 'first') html = buildTokens(m);
   else if (m === 'keys') html = cur.keys.map(k => `<b>${esc(k)}</b>`).join(' &nbsp;/&nbsp; ');
   else html = '<span class="hid">(가려졌습니다. 기억나는 대로 말해 보세요)</span>';
   $('scriptBox').innerHTML = html;
   $('kwBox').textContent = m === 'hide' && cur.kw ? '힌트: ' + cur.kw : '';
+  markProgress();
 }
+
+/* ---------- 읽는 위치 표시 ---------- */
+// 대본을 단어마다 <span> 으로 나눠 두고, 말한 내용과 맞춰 보며 읽은 단어를 초록으로 바꾼다.
+let tokKeys = [];   // 단어마다 비교용 어간 ('' 이면 건너뜀)
+function buildTokens(m) {
+  tokKeys = [];
+  let bold = false, html = '';
+  cur.text.split(/(\*\*)/).forEach(part => {
+    if (part === '**') { bold = !bold; return; }
+    part.split(/\s+/).filter(Boolean).forEach(tok => {
+      const i = tokKeys.length;
+      const w = words(tok);
+      tokKeys.push(w.length ? stem(w[0]) : '');
+      const hint = tok.replace(/[A-Za-z']+/g, x => x[0] + '_'.repeat(Math.min(x.length - 1, 4)));
+      html += `<span class="w${bold ? ' kb' : ''}" data-i="${i}" data-full="${esc(tok)}" data-hint="${esc(hint)}">${esc(m === 'first' ? hint : tok)}</span> `;
+    });
+  });
+  return html;
+}
+function markProgress() {
+  const spans = $('scriptBox').querySelectorAll('.w');
+  if (!spans.length) return;
+  const sp = words($('spoken').value).map(stem);
+  let p = 0;                                  // 지금까지 읽은 대본 단어 수
+  for (const w of sp) {
+    for (let k = p; k < Math.min(p + 6, tokKeys.length); k++) {   // 앞쪽 6단어 안에서만 찾는다
+      if (tokKeys[k] && tokKeys[k] === w) { p = k + 1; break; }
+    }
+  }
+  spans.forEach((s, i) => {
+    s.classList.toggle('read', i < p);
+    s.classList.toggle('now', i === p);
+    if (mode === 'first') s.textContent = i < p ? s.dataset.full : s.dataset.hint;
+  });
+  const now = $('scriptBox').querySelector('.now');
+  if (now && recording) { const r = now.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 60) now.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+$('spoken').addEventListener('input', markProgress);
 $('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
 $('backBtn').addEventListener('click', () => { stopRec(); speechSynthesis && speechSynthesis.cancel(); $('practiceScreen').hidden = true; $('listScreen').hidden = false; drawList(); });
 
@@ -73,7 +110,7 @@ function fmt(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).p
 function startRec() {
   if (!SR) { $('micNote').textContent = '음성 인식을 쓸 수 없습니다. 아래 칸에 직접 써서 채점하세요.'; return; }
   speechSynthesis && speechSynthesis.cancel();
-  finalText = $('spoken').value ? $('spoken').value + ' ' : '';
+  finalText = ''; $('spoken').value = ''; markProgress();    // 새로 말할 때마다 처음부터
   rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
   rec.onresult = e => {
     let interim = '';
@@ -82,6 +119,7 @@ function startRec() {
       if (r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript;
     }
     $('spoken').value = finalText + interim;
+    markProgress();
   };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { $('micNote').textContent = '마이크 권한이 필요합니다. 주소창 옆 자물쇠에서 허용해 주세요.'; recording = false; ui(); } };
   rec.onend = () => { if (recording) { try { rec.start(); } catch (e) {} } };   // 쉬는 사이 끊기면 다시 시작

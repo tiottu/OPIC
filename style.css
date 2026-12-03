@@ -40,3 +40,7 @@ textarea { width: 100%; padding: 12px; border: 1px solid #cfd6e6; border-radius:
 .keyList .ok { background: #d3f9d8; color: #1c6b2d; }
 .keyList .no { background: #ffe3e3; color: #a61e1e; }
 .item .best.go { color: #9aa3b8; font-weight: 400; }
+.w.kb { font-weight: 700; color: #b3490f; }
+.w.read { color: #1c8a3a; }
+.w.read.kb { color: #137a2f; }
+.w.now { background: #ffe066; border-radius: 4px; box-shadow: 0 0 0 2px #ffe066; }
