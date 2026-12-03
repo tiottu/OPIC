@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>아놀드 OPIc 연습</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 읽는 순서: 데이터 → 채점 → 화면. 데이터 파일은 SCRIPTS 배열에 대본을 담는다 -->
+<main id="app">
+
+  <section id="listScreen">
+    <h1>OPIc AL 연습</h1>
+    <p class="sub">대본을 고르고, 마이크로 영어로 말해 보세요.</p>
+    <div id="listBox"></div>
+  </section>
+
+  <section id="practiceScreen" hidden>
+    <button id="backBtn" class="link">← 목록</button>
+    <h2 id="pTitle"></h2>
+
+    <div class="modes" id="modes">
+      <button data-mode="full" class="on">전체 보기</button>
+      <button data-mode="first">첫 글자만</button>
+      <button data-mode="keys">키워드만</button>
+      <button data-mode="hide">가리기</button>
+    </div>
+    <div id="scriptBox" class="scriptBox"></div>
+    <div id="kwBox" class="kwBox"></div>
+
+    <div class="row">
+      <button id="listenBtn" class="sec">🔊 듣기</button>
+      <button id="micBtn" class="mic">🎤 말하기 시작</button>
+    </div>
+    <div class="timer">
+      <span id="timeTxt">0:00</span>
+      <span class="target">목표 1:30 ~ 2:00</span>
+    </div>
+    <p id="micNote" class="note"></p>
+
+    <label class="lbl" for="spoken">내가 말한 내용 (고쳐 쓸 수 있어요)</label>
+    <textarea id="spoken" rows="6" placeholder="말하면 여기에 글자로 나옵니다. 마이크가 안 되면 직접 써도 됩니다."></textarea>
+    <button id="checkBtn" class="main">채점하기</button>
+
+    <div id="result" hidden>
+      <div class="score"><b id="scoreNum">0</b><span>점</span></div>
+      <p id="scoreMsg"></p>
+      <ul class="stats" id="stats"></ul>
+      <h3>말한 표현 <small>(초록)</small> / 빠진 표현 <small>(빨강)</small></h3>
+      <div id="keyList" class="keyList"></div>
+      <p id="best" class="note"></p>
+    </div>
+  </section>
+
+</main>
+
+<script>const SCRIPTS = [];</script>
+<script src="data-1.js"></script>
+<script src="data-2.js"></script>
+<script src="data-3.js"></script>
+<script src="data-4.js"></script>
+<script src="data-5.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
