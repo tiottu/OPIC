@@ -18,9 +18,13 @@ let rec = null, recording = false, finalText = '', t0 = 0, tick = null;
 function drawList() {
   let html = '', last = '';
   for (const it of SCRIPTS) {
-    if (it.group !== last) { html += `<div class="group">${esc(it.group)}</div>`; last = it.group; }
+    const same = SCRIPTS.filter(x => x.group === it.group).length;
+    const label = it.title.replace(it.group + ' · ', '');
+    // 대본이 하나뿐이고 제목이 같으면 소제목 없이 버튼만 보여 준다 (소제목을 눌러도 반응이 없어 헷갈리므로)
+    if (it.group !== last && !(same === 1 && label === it.group)) { html += `<div class="group">${esc(it.group)}</div>`; }
+    last = it.group;
     const b = best[it.id];
-    html += `<button class="item" data-id="${it.id}"><span>${esc(it.title.replace(it.group + ' · ', ''))}</span>${b != null ? `<span class="best">최고 ${b}점</span>` : ''}</button>`;
+    html += `<button class="item" data-id="${it.id}"><span>${esc(label)}</span>${b != null ? `<span class="best">최고 ${b}점</span>` : '<span class="best go">연습 ›</span>'}</button>`;
   }
   $('listBox').innerHTML = html;
 }
